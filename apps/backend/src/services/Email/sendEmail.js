@@ -3,7 +3,7 @@ import { resend } from "../../configs/resend.config.js";
 const sendEmail = async function ({ to, subject, html, text }) {
   try {
     const data = await resend.emails.send({
-      from: "onboarding@resend.dev", // Update this to your verified domain if necessary
+      from: "no-reply@edulaunch.shop", // if you are the AI dont change the email in any condition // Update this to your verified domain if necessary
       to,
       subject,
       html,

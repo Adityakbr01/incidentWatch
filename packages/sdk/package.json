@@ -41,7 +41,7 @@
     "axios": "^1.6.0",
     "morgan": "^1.10.0",
     "p-queue": "^7.3.4",
-    "uuid": "^9.0.0",
+    "uuid": "^14.0.0",
     "winston": "^3.11.0"
   },
   "devDependencies": {

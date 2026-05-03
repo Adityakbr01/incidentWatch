@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
@@ -10,10 +11,28 @@ import {
   type RegisterSchema,
 } from "@/src/features/auth/schemas/auth.schema";
 import { useRegister } from "@/src/features/auth/hooks/useRegister";
+import { acceptInvitation } from "@/src/features/auth/apis/auth.api";
+import { useMutation } from "@tanstack/react-query";
 
 export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const inviteToken = searchParams.get("token");
+  const invitedEmail = searchParams.get("email") || "";
+  const isInviteRegistration = Boolean(inviteToken);
   const registerMutation = useRegister();
+  const acceptInviteMutation = useMutation<void, Error, RegisterSchema>({
+    mutationFn: (payload) =>
+      acceptInvitation({
+        token: inviteToken || "",
+        name: payload.name,
+        password: payload.password,
+      }),
+    onSuccess() {
+      router.push("/login");
+    },
+  });
 
   const {
     register,
@@ -24,13 +43,17 @@ export function RegisterForm() {
     defaultValues: {
       organizationName: "",
       name: "",
-      email: "",
+      email: invitedEmail,
       password: "",
     },
   });
 
   const onSubmit = (values: RegisterSchema) => {
-    const result = registerSchema.safeParse(values);
+    const validationSchema = isInviteRegistration
+      ? registerSchema.omit({ organizationName: true })
+      : registerSchema;
+    const result = validationSchema.safeParse(values);
+
     if (!result.success) {
       result.error.issues.forEach((issue) => {
         const field = issue.path[0] as keyof RegisterSchema;
@@ -39,13 +62,24 @@ export function RegisterForm() {
       return;
     }
 
+    if (isInviteRegistration) {
+      acceptInviteMutation.mutate({
+        ...values,
+        email: invitedEmail,
+      });
+      return;
+    }
+
     registerMutation.mutate({
-      organizationName: result.data.organizationName,
-      name: result.data.name,
-      email: result.data.email,
-      password: result.data.password,
+      organizationName: values.organizationName,
+      name: values.name,
+      email: values.email,
+      password: values.password,
     });
   };
+
+  const isSubmitting =
+    registerMutation.isPending || acceptInviteMutation.isPending;
 
   return (
     <>
@@ -53,27 +87,29 @@ export function RegisterForm() {
         className="flex flex-col gap-5 text-sm"
         onSubmit={handleSubmit(onSubmit)}
       >
-        <div>
-          <label
-            htmlFor="Organization Name"
-            className="block text-xs font-semibold uppercase tracking-wider mb-1.5"
-          >
-            Organization Name
-          </label>
-          <input
-            id="organizationName"
-            type="text"
-            placeholder="Acme Inc."
-            autoComplete="organizationName"
-            {...register("organizationName")}
-            className="rounded-none"
-          />
-          {errors.organizationName && (
-            <p className="mt-1 text-sm text-danger">
-              {errors.organizationName.message}
-            </p>
-          )}
-        </div>
+        {!isInviteRegistration && (
+          <div>
+            <label
+              htmlFor="Organization Name"
+              className="block text-xs font-semibold uppercase tracking-wider mb-1.5"
+            >
+              Organization Name
+            </label>
+            <input
+              id="organizationName"
+              type="text"
+              placeholder="Acme Inc."
+              autoComplete="organizationName"
+              {...register("organizationName")}
+              className="rounded-none"
+            />
+            {errors.organizationName && (
+              <p className="mt-1 text-sm text-danger">
+                {errors.organizationName.message}
+              </p>
+            )}
+          </div>
+        )}
         <div>
           <label
             htmlFor="name"
@@ -107,6 +143,7 @@ export function RegisterForm() {
             placeholder="name@company.com"
             autoComplete="email"
             {...register("email")}
+            readOnly={isInviteRegistration}
             className="rounded-none"
           />
           {errors.email && (
@@ -156,13 +193,25 @@ export function RegisterForm() {
               "Unable to create account."}
           </div>
         )}
+        {acceptInviteMutation.isError && (
+          <div className="border border-danger-soft bg-danger-soft px-4 py-3 text-sm text-danger">
+            {(acceptInviteMutation.error as Error)?.message ||
+              "Unable to accept invitation."}
+          </div>
+        )}
 
         <button
           type="submit"
           className="btn btn-primary w-full mt-2 py-2.5 font-medium"
-          disabled={registerMutation.isPending}
+          disabled={isSubmitting}
         >
-          {registerMutation.isPending ? "Creating account…" : "Sign Up"}
+          {isSubmitting
+            ? isInviteRegistration
+              ? "Accepting invite…"
+              : "Creating account…"
+            : isInviteRegistration
+              ? "Accept Invite"
+              : "Sign Up"}
         </button>
       </form>
 

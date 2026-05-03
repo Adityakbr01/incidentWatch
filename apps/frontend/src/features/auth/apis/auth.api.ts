@@ -33,6 +33,14 @@ export async function registerOrganization(
   return data.data;
 }
 
+export async function acceptInvitation(payload: {
+  token: string;
+  name: string;
+  password: string;
+}): Promise<void> {
+  await api.post<ApiResponse<null>>("/invite/accept-invite", payload);
+}
+
 export async function fetchCurrentUser(token?: string): Promise<AuthUser> {
   const headers: Record<string, string> = {};
   if (token) {

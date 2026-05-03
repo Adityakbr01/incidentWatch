@@ -6,9 +6,28 @@ import { generateInviteToken } from "../../utils/generateToken.js";
 import sendEmail from "../../services/Email/sendEmail.js";
 import { getInviteEmailTemplate } from "../../services/Email/Email_msg.js";
 
+const sendInviteEmail = async ({ invite, organization }) => {
+  const html = getInviteEmailTemplate(
+    invite.inviteToken,
+    organization.organizationName,
+    invite.email,
+  );
+
+  await sendEmail({
+    to: invite.email,
+    subject: `Invitation to join ${organization.organizationName}`,
+    html,
+  });
+};
+
 export const inviteService = {
   inviteMember: async ({ email, role, organizationId, expertise, tier, avatarColor }) => {
     console.log("INVITE SERVICE ORG ID:", organizationId);
+    const organization = await authDao.findOrganizationById(organizationId);
+    if (!organization) {
+      throw new ApiError(404, "Organization not found");
+    }
+
     // 1. Check if user already exists
     const user = await authDao.findUserByEmail(email);
     if (user) {
@@ -25,7 +44,13 @@ export const inviteService = {
       organizationId,
     );
     if (existingInvite && existingInvite.expiresAt > new Date()) {
-      throw new ApiError(400, "An active invitation already exists for this email");
+      try {
+        await sendInviteEmail({ invite: existingInvite, organization });
+        return existingInvite;
+      } catch (error) {
+        console.error("[INVITE] Failed to resend email:", error.message);
+        throw new ApiError(500, "Active invitation exists but failed to resend email");
+      }
     }
 
     // 3. Generate token
@@ -43,15 +68,8 @@ export const inviteService = {
     });
 
     // 5. Send email
-    const organization = await authDao.findOrganizationById(organizationId);
-    const html = getInviteEmailTemplate(inviteToken, organization.organizationName, email);
-
     try {
-      await sendEmail({
-        to: email,
-        subject: `Invitation to join ${organization.organizationName}`,
-        html,
-      });
+      await sendInviteEmail({ invite, organization });
     } catch (error) {
       console.error("[INVITE] Failed to send email:", error.message);
       // We keep the invite record, but inform the user

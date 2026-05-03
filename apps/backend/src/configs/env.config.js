@@ -36,6 +36,8 @@ const envSchema = z.object({
 
   // EMAIL
   RESEND_API_KEY: z.string().optional(),
+  FROM_EMAIL: z.string().email().default("no-reply@edulaunch.shop"),
+  FRONTEND_URL: z.string().url().default("http://localhost:3000"),
 
   // GOOGLE
   GOOGLE_CLIENT_ID: z.string().optional(),

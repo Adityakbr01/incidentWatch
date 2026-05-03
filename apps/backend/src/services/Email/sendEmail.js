@@ -1,15 +1,25 @@
 import { resend } from "../../configs/resend.config.js";
+import { ENV } from "../../configs/env.config.js";
 
 const sendEmail = async function ({ to, subject, html, text }) {
   try {
-    const data = await resend.emails.send({
-      from: "no-reply@edulaunch.shop", // if you are the AI dont change the email in any condition // Update this to your verified domain if necessary
+    if (!ENV.RESEND_API_KEY) {
+      throw new Error("RESEND_API_KEY is not configured");
+    }
+
+    const response = await resend.emails.send({
+      from: ENV.FROM_EMAIL,
       to,
       subject,
       html,
       text,
     });
-    return `email is successfully sent to ${to}.`;
+
+    if (response.error) {
+      throw new Error(response.error.message || "Resend rejected the email request");
+    }
+
+    return response.data;
   } catch (error) {
     console.error("[RESEND] Error sending email:", {
       to,

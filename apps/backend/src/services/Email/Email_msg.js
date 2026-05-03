@@ -22,8 +22,8 @@ const getCommonStyles = (frontendUrl) => `
 `;
 
 export const getInviteEmailTemplate = (inviteToken, orgName, userEmail) => {
-  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
-  const inviteLink = `${frontendUrl}/register?token=${inviteToken}&email=${userEmail}`;
+  const frontendUrl = ENV.FRONTEND_URL;
+  const inviteLink = `${frontendUrl}/register?token=${encodeURIComponent(inviteToken)}&email=${encodeURIComponent(userEmail)}`;
 
   return `
     <!DOCTYPE html>
@@ -126,7 +126,7 @@ export const getInviteEmailTemplate = (inviteToken, orgName, userEmail) => {
 };
 
 export const getWelcomeEmailTemplate = (name, orgName) => {
-  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+  const frontendUrl = ENV.FRONTEND_URL;
 
   return `
     <!DOCTYPE html>
@@ -214,7 +214,7 @@ export const getWelcomeEmailTemplate = (name, orgName) => {
 };
 
 export const getOrgWelcomeTemplate = (orgName) => {
-  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+  const frontendUrl = ENV.FRONTEND_URL;
 
   return `
   <!DOCTYPE html>
@@ -327,7 +327,7 @@ export const getOrgWelcomeTemplate = (orgName) => {
 };
 
 export const verifyEmail_msg = (token) => {
-  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+  const frontendUrl = ENV.FRONTEND_URL;
   const verificationUrl = `${ENV.BACKEND_URL}${API_PREFIX}/auth/verify/email/${token}`;
 
   return `

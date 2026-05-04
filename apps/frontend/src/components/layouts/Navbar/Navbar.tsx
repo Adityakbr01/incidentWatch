@@ -37,7 +37,7 @@ export const Navbar = () => {
     <motion.nav
       initial={{ y: -200 }}
       animate={{ y: 0 }}
-      className={`fixed top-0 left-0 right-0 z-50 px-6 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 md:px-6 transition-all duration-300 ${
         scrolled
           ? "py-6 bg-surface-0/80 backdrop-blur-xl shadow-none"
           : "py-6 bg-transparent"
@@ -95,7 +95,7 @@ export const Navbar = () => {
               </Link>
               <Link
                 href={NAV_CONFIG.actions.cta.href}
-                className="btn btn-primary btn-md text-lg font-bold uppercase tracking-tight"
+                className="btn btn-primary btn-md text-lg hidden! md:flex!  font-bold uppercase tracking-tight"
               >
                 <span className="btn-slide">
                   <span>{NAV_CONFIG.actions.cta.label}</span>
@@ -106,7 +106,7 @@ export const Navbar = () => {
           ) : (
             <Link
               href="/dashboard"
-              className="btn btn-primary btn-md text-lg font-bold uppercase tracking-tight"
+              className="btn btn-primary btn-md hidden! md:flex! text-lg font-bold uppercase tracking-tight"
             >
               <span className="btn-slide">
                 <span>Dashboard</span>
@@ -132,7 +132,7 @@ export const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden absolute top-full left-0 right-0 bg-surface-0 border-b border-border-soft overflow-hidden px-6 py-8 shadow-2xl"
+            className="md:hidden absolute top-full left-0 right-0 bg-surface-0 border-b border-border-soft overflow-hidden md:px-6 py-8 shadow-2xl"
           >
             <div className="flex flex-col gap-6">
               {NAV_CONFIG.links.map((link, i) => (
@@ -158,7 +158,7 @@ export const Navbar = () => {
                   ) : (
                     <Link
                       href="/dashboard"
-                      className="text-sm font-bold text-primary"
+                      className="text-sm hidden font-bold text-primary"
                     >
                       Dashboard
                     </Link>

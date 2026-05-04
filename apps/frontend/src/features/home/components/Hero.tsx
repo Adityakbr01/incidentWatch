@@ -5,7 +5,7 @@ import { IncidentSimulator } from "./IncidentSimulator/index";
 
 export const Hero = () => {
   return (
-    <section className="relative pt-40 md:pt-28 pb-10 px-6 overflow-hidden">
+    <section className="relative pt-24 md:pt-28 pb-10 px-0 md:px-6 overflow-hidden">
       <div className="container-max grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
         {/* Left Side: Content */}
         <motion.div

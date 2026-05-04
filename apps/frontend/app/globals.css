@@ -281,6 +281,9 @@
   --color-primary-strong: #b3eb11;
   --color-primary-soft: rgba(198, 249, 31, 0.1);
 
+  --color-primary-hover: #b5e41a;
+  --color-primary-active: #b3eb11;
+
   /* Page + Surfaces */
   --color-page: #05080a;
   --color-surface-1: #080b0e;

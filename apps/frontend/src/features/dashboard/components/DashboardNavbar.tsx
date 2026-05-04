@@ -23,6 +23,7 @@ const breadcrumbLabels: Record<string, string> = {
 import { useViewStore } from "../store/view-store";
 
 import { ModeToggle } from "@/src/components/theme/toggleTheme";
+import NotificationBell from "@/src/features/notifications/components/NotificationBell";
 
 export default function DashboardNavbar({
   onMenuToggle,
@@ -167,6 +168,8 @@ export default function DashboardNavbar({
           >
             <Menu size={16} />
           </button>
+
+          <NotificationBell />
 
           {/* Theme Toggle */}
           <ModeToggle />

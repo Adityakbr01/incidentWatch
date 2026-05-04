@@ -22,7 +22,7 @@ import {
   addLogSchema,
 } from "./incident.schema.js";
 
-incidentRouter.post("/create", createIncidentSchema, validate, createIncident);
+incidentRouter.post("/create", org_user_Auth, createIncidentSchema, validate, createIncident);
 
 incidentRouter.get("/all", org_user_Auth, getAllIncidents);
 

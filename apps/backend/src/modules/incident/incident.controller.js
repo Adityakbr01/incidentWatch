@@ -5,8 +5,17 @@ import { ApiResponse } from "../../utils/Error/ApiResponse.js";
 import { incidentService } from "./incident.service.js";
 
 export const createIncident = asyncHandler(async (req, res) => {
+  const organizationId = req.member?.organizationId || req.user?.organizationId;
+  const createdBy = req.user?.id;
+
+  if (!organizationId) {
+    throw new Error("Organization ID missing in request");
+  }
+
   const incident = await incidentService.createIncident({
     ...req.body,
+    organizationId,
+    createdBy,
   });
 
   return res.status(201).json(new ApiResponse(201, incident, "Incident created successfully"));

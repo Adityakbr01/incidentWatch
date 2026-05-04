@@ -2,6 +2,8 @@ import { ApiError } from "../../utils/Error/ApiError.js";
 
 import { incidentDao } from "./incident.dao.js";
 import { notificationService } from "../notification/notification.service.js";
+import { authDao } from "../auth/auth.dao.js";
+import { getIO, SOCKET_EVENTS } from "../../socket/socket.js";
 
 export const incidentService = {
   createIncident: async ({ title, description, severity, createdBy, organizationId }) => {
@@ -131,6 +133,19 @@ export const incidentService = {
 
     const io = getIO();
     if (io) io.emit(SOCKET_EVENTS.INCIDENT.UPDATED, incident);
+
+    // Notify resolver
+    if (userId && incident.organizationId) {
+      await notificationService
+        .createNotification({
+          userId,
+          organizationId: incident.organizationId,
+          title: "Incident Resolved",
+          message: `Incident '${incident.title}' has been resolved.`,
+          type: "incident",
+        })
+        .catch((err) => console.error("Notification Error (Resolve):", err));
+    }
 
     return incident;
   },

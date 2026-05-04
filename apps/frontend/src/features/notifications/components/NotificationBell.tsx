@@ -17,20 +17,30 @@ export default function NotificationBell() {
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
-  useEffect(() => {
-    const loadNotifications = async () => {
-      try {
-        setIsLoading(true);
-        const data = await fetchNotifications();
-        setNotifications(data);
-      } catch (err: any) {
-        setError(err.message || "Failed to load notifications");
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  const loadNotifications = async () => {
+    try {
+      setIsLoading(true);
+      const data = await fetchNotifications();
+      setNotifications(data);
+    } catch (err: any) {
+      setError(err.message || "Failed to load notifications");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  // Initial load
+  useEffect(() => {
     loadNotifications();
+  }, []);
+
+  // Auto-refresh every 10 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      loadNotifications();
+    }, 10000);
+
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {

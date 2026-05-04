@@ -1,4 +1,5 @@
 import { io, Socket } from "socket.io-client";
+import { API_BASE_URL } from "./api";
 
 export const SOCKET_EVENTS = {
   INCIDENT: {
@@ -12,8 +13,7 @@ class SocketService {
     string,
     { orgId?: string; service?: string }
   >();
-  private readonly url =
-    process.env.NEXT_PUBLIC_SOCKET_URL || "http://127.0.0.1:8000";
+  private readonly url = API_BASE_URL;
 
   private getSubscriptionKey(payload: { orgId?: string; service?: string }) {
     return `${payload.orgId || "*"}::${payload.service || "*"}`;

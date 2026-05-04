@@ -102,6 +102,16 @@ const incidentSchema = new mongoose.Schema(
       ref: "Organization",
     },
 
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+
+    assignedTo: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+
     logs: [
       {
         type: String,

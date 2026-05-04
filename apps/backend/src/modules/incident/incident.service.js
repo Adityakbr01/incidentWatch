@@ -1,13 +1,11 @@
 import { ApiError } from "../../utils/Error/ApiError.js";
-import { getIO } from "../../socket/socket.js";
-import { SOCKET_EVENTS } from "../../socket/socket.js";
-import { authDao } from "../auth/auth.dao.js";
 
 import { incidentDao } from "./incident.dao.js";
+import { notificationService } from "../notification/notification.service.js";
 
 export const incidentService = {
   createIncident: async ({ title, description, severity, createdBy, organizationId }) => {
-    return await incidentDao.createIncident({
+    const incident = await incidentDao.createIncident({
       title,
       description,
       severity,
@@ -23,6 +21,24 @@ export const incidentService = {
         },
       ],
     });
+
+    console.log("CREATE DEBUG:", {
+      createdBy,
+      organizationId,
+    });
+
+    // Notify creator
+    if (createdBy && organizationId) {
+      await notificationService.createNotification({
+        userId: createdBy,
+        organizationId,
+        title: "Incident Created",
+        message: `Incident '${title}' has been created successfully.`,
+        type: "incident",
+      });
+    }
+
+    return incident;
   },
 
   assignIncident: async ({ incidentId, assignedTo }) => {
@@ -39,6 +55,28 @@ export const incidentService = {
     });
 
     await incident.save();
+
+    // Notify assigned user
+    if (assignedTo && incident.organizationId) {
+      console.log("Notification Data (Assign):", {
+        userId: assignedTo,
+        organizationId: incident.organizationId,
+      });
+      await notificationService
+        .createNotification({
+          userId: assignedTo,
+          organizationId: incident.organizationId,
+          title: "Incident Assigned",
+          message: `Incident '${incident.title}' has been assigned to you.`,
+          type: "incident",
+        })
+        .catch((err) => console.error("Notification Error (Assign):", err));
+    } else {
+      console.warn("Skipping notification (Assign): userId or organizationId missing", {
+        userId: assignedTo,
+        organizationId: incident.organizationId,
+      });
+    }
 
     return incident;
   },
@@ -68,9 +106,6 @@ export const incidentService = {
     });
 
     await incident.save();
-
-    const io = getIO();
-    if (io) io.emit(SOCKET_EVENTS.INCIDENT.UPDATED, incident);
 
     return incident;
   },
